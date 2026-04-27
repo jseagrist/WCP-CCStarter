@@ -497,6 +497,14 @@ CCStarter/
         └── PROMPT_FRAMEWORK.md
 ```
 
+## Acknowledgments
+
+- `/autoloop` is adapted from Andrej Karpathy's [autoresearch](https://github.com/karpathy/autoresearch) — generalized beyond ML training to any measurable optimization target
+- `/yt-search` is built on [yt-dlp](https://github.com/yt-dlp/yt-dlp)
+- `/firecrawl` wraps the [Firecrawl](https://firecrawl.dev) API via [firecrawl-py](https://github.com/mendableai/firecrawl)
+- `/notebooklm` uses [notebooklm-py](https://github.com/teng-lin/notebooklm-py)
+- `/excalidraw-diagram` generates JSON for [Excalidraw](https://excalidraw.com)
+
 ## License
 
 MIT
