@@ -13,6 +13,8 @@ A production-tested configuration for [Claude Code](https://docs.anthropic.com/e
 
 ## Quick Start
 
+### Option A: Shell install
+
 ```bash
 git clone https://github.com/K4LUTN/CCStarter.git
 cd CCStarter
@@ -25,7 +27,17 @@ The installer:
 3. Sets hook scripts as executable
 4. Merges hook configuration into `~/.claude/settings.json` (or creates it)
 
-After install, customize the **System** section at the bottom of `~/.claude/CLAUDE.md` with your host and user info.
+### Option B: Let Claude Code do it
+
+Open Claude Code and paste this:
+
+> Clone https://github.com/K4LUTN/CCStarter.git to a temp directory, then install it: copy CLAUDE.md to ~/.claude/CLAUDE.md (back up existing first), copy all hooks/*.sh to ~/.claude/hooks/ (chmod +x), copy all commands/*.md to ~/.claude/commands/, copy all skills/ subdirectories to ~/.claude/skills/, and merge the hooks JSON config from install.sh into ~/.claude/settings.json (create it if it doesn't exist, merge into the existing "hooks" key if it does). After install, remove the temp clone.
+
+Claude will read the repo, understand the structure, and set everything up — including the settings.json merge. This is the easiest path if you're already in a Claude Code session.
+
+### After install
+
+Customize the **System** section at the bottom of `~/.claude/CLAUDE.md` with your host and user info.
 
 ### Prerequisites
 
