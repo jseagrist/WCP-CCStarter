@@ -41,7 +41,7 @@ NotebookLM's generation engine (infographics, videos, slide decks) is NOT a prec
 
 ### 3. One Sentence Per Box
 - Each box/step gets ONE short description
-- Example: "Dispatch assigns crew and vehicle" — not a paragraph
+- Example: "Warehouse picks items from shelves" — not a paragraph
 
 ### 4. Detail Goes in Separate Graphics
 - If the user wants field-level detail, generate **separate per-stage infographics**

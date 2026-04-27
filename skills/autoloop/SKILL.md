@@ -198,6 +198,6 @@ Removing code that maintains or improves the metric is always a keep. Simplifica
 
 - **Start with `--dry-run`** to validate the metric command parses correctly before committing to a long run.
 - **Use `--min-improvement`** to filter noise when the metric has natural variance (e.g., `--min-improvement 0.5` for percentage metrics).
-- **Combine with `/findings`** — if the autoloop discovers something interesting about the codebase, it should be written to FINDINGS.md.
+- **Document discoveries** — if the autoloop discovers something interesting about the codebase, note it in your project docs or commit message.
 - **Review the TSV** after a run — the pattern of what works and what doesn't is often more valuable than the final result.
 - **Multiple runs on different axes** — run one loop optimizing for speed, another for quality, then manually merge the best of both.
