@@ -60,6 +60,12 @@ SETTINGS_FILE="${CLAUDE_DIR}/settings.json"
 HOOKS_JSON='{
   "hooks": {
     "PreToolUse": [{
+      "matcher": "Bash",
+      "hooks": [
+        { "type": "command", "command": "~/.claude/hooks/guardrail.sh" }
+      ]
+    },
+    {
       "matcher": "Edit|Write|NotebookEdit",
       "hooks": [
         { "type": "command", "command": "~/.claude/hooks/enforce-config-protection.sh" },
@@ -112,7 +118,7 @@ fi
 echo ""
 echo "Done! Installed:"
 echo "  - CLAUDE.md (global directives)"
-echo "  - 6 security hooks"
+echo "  - 7 security hooks (incl. universal guardrail)"
 echo "  - 3 slash commands (/session-start, /checkpoint, /push)"
 echo "  - 6 skills (/pdf, /excalidraw-diagram, /autoloop, /firecrawl, /yt-search, /notebooklm)"
 echo ""

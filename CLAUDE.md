@@ -202,10 +202,11 @@ Customize this section per machine. Example:
 
 Hooks are shell scripts triggered by Claude Code events. They live in `~/.claude/hooks/` and are wired via `~/.claude/settings.json`. Each hook reads JSON from stdin and exits 0 (allow) or 2 (block with message on stderr).
 
-### Recommended Baseline (5 hooks)
+### Recommended Baseline (7 hooks)
 
 | Event | Hook | Behavior |
 |-------|------|----------|
+| **PreToolUse** (Bash) | `guardrail.sh` | **BLOCK** destructive system commands (sudo, rm -rf /, mkfs, dd, shutdown, kill init, chmod 777, fork bombs, firewall flush). **ASK** on package installs. |
 | **PreToolUse** (Edit/Write) | `enforce-config-protection.sh` | **DENY** edits to CLAUDE.md, settings.json, and its own script. Claude cannot modify its own instructions. |
 | **PreToolUse** (Edit/Write) | `block-sensitive-content.sh` | **BLOCK** writes containing patterns from `~/.claude/sensitive-topics.txt`. No-op if file absent. |
 | **PostToolUse** (Bash) | `block-secret-output.sh` | **BLOCK** Bash output containing credential-shaped values (password, token, api_key patterns). |
@@ -214,7 +215,7 @@ Hooks are shell scripts triggered by Claude Code events. They live in `~/.claude
 
 ### Setup
 
-1. Create `~/.claude/hooks/` and place the 5 scripts there (chmod +x).
+1. Create `~/.claude/hooks/` and place the 7 scripts there (chmod +x).
 2. Optionally create `~/.claude/sensitive-topics.txt` — one regex pattern per line (lines starting with `#` are comments). The sensitive-content, prompt-warning, and session-scrub hooks all read from this file and gracefully no-op if it's absent.
 3. Add the hooks block to `~/.claude/settings.json` (see example below).
 
@@ -222,6 +223,12 @@ Hooks are shell scripts triggered by Claude Code events. They live in `~/.claude
 {
   "hooks": {
     "PreToolUse": [{
+      "matcher": "Bash",
+      "hooks": [
+        { "type": "command", "command": "~/.claude/hooks/guardrail.sh" }
+      ]
+    },
+    {
       "matcher": "Edit|Write|NotebookEdit",
       "hooks": [
         { "type": "command", "command": "~/.claude/hooks/enforce-config-protection.sh" },
@@ -237,6 +244,12 @@ Hooks are shell scripts triggered by Claude Code events. They live in `~/.claude
     "UserPromptSubmit": [{
       "hooks": [
         { "type": "command", "command": "~/.claude/hooks/warn-sensitive-prompt.sh" }
+      ]
+    }],
+    "PermissionRequest": [{
+      "matcher": "Edit|Write",
+      "hooks": [
+        { "type": "command", "command": "~/.claude/hooks/enforce-config-protection-ask.sh" }
       ]
     }],
     "Stop": [{

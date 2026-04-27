@@ -7,7 +7,7 @@ A production-tested configuration for [Claude Code](https://docs.anthropic.com/e
 | Category | Contents |
 |----------|----------|
 | **Global Directives** | `CLAUDE.md` — behavioral contract, security rules, delegation model, verification standards |
-| **Security Hooks** | 6 shell scripts that mechanically enforce security boundaries |
+| **Security Hooks** | 7 shell scripts — universal guardrail + 6 targeted security hooks |
 | **Slash Commands** | 3 session lifecycle commands (`/session-start`, `/checkpoint`, `/push`) |
 | **Skills** | 6 rich skills with bundled scripts and references |
 
@@ -65,6 +65,32 @@ The `CLAUDE.md` file is your behavioral contract with Claude. It's loaded automa
 ## Security Hooks
 
 Hooks are shell scripts that fire on Claude Code events. They read JSON from stdin and exit `0` (allow) or `2` (block with message on stderr). All hooks are wired via `~/.claude/settings.json`.
+
+### `guardrail.sh` (PreToolUse — Bash)
+
+**What it does:** Universal safety guardrail that blocks destructive system commands before they execute. Covers 13 rule categories:
+
+| Rule | Blocks | Why |
+|------|--------|-----|
+| **1. No sudo** | `sudo <anything>` | Claude should never escalate privileges. Tell the user to run it themselves. |
+| **2. No force-push** | `git push --force`, `git push -f` | Destroys remote history. Pull and resolve conflicts instead. |
+| **3. No disk destruction** | `mkfs`, `wipefs`, `fdisk`, `parted` | Filesystem formatting is irreversible. User-only operation. |
+| **4. No disk overwrites** | `dd of=/dev/*`, `> /dev/sda` | Direct block device writes destroy data. User-only operation. |
+| **5. No system control** | `shutdown`, `reboot`, `halt`, `poweroff`, `init 0/6` | An AI agent should never shut down the system. |
+| **6. No catastrophic kills** | `kill -9 1`, `kill -9 -1`, `killall -9` | Killing init or all processes crashes the system. |
+| **7. No chmod 777** | `chmod 777 <path>` | World-writable permissions are always a security hole. Use specific permissions. |
+| **8. No fork bombs** | `:(){ :\|:& };:` patterns | Exhausts the process table and crashes the system. |
+| **9. No firewall flush** | `iptables -F`, `nft flush ruleset` | Flushing all rules can lock you out of SSH on remote servers. |
+| **10. No rm -rf root/home** | `rm -rf /`, `rm -rf ~`, `rm -rf /*` | Catastrophic deletion. User-only if truly intended. |
+| **11. No reading secrets raw** | `cat .env`, `cat credentials`, `head *.pem` | Transcripts are permanent. Pipe through `sed 's/=.*/=***/'` instead. |
+| **12. No echoing secrets** | `echo $API_KEY`, `printf $TOKEN` | Same — never print credentials to stdout. Assign to a variable and use directly. |
+| **13. No destructive git ops** | `git reset --hard`, `git clean -fd` | Discards uncommitted work. Be specific about what to restore. |
+
+Additionally, **package installs** (`pip install`, `npm install <pkg>`, `brew install`, etc.) trigger a confirmation prompt — not a hard block, but a gate that asks the user to confirm. Lockfile installs (`npm ci`, `npm install` with no args, `pip install -e .`) are exempt.
+
+**Why it matters:** These commands are either irreversible, affect the entire system, or leak secrets into permanent transcripts. None of them have a legitimate use case from within an AI coding agent — they should always be run by the user directly.
+
+**When it fires:** Every Bash command, before execution. Deterministic pattern matching, zero LLM cost.
 
 ### `enforce-config-protection.sh` (PreToolUse)
 
@@ -465,6 +491,7 @@ CCStarter/
 ├── install.sh                             # One-command installer
 ├── CLAUDE.md                              # Global directives (→ ~/.claude/CLAUDE.md)
 ├── hooks/
+│   ├── guardrail.sh                       # Universal safety guardrail (13 rules)
 │   ├── enforce-config-protection.sh       # Block self-modification of config
 │   ├── enforce-config-protection-ask.sh   # Belt-and-suspenders for permission dialogs
 │   ├── block-sensitive-content.sh         # Block writes matching sensitive patterns
